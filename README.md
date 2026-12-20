@@ -2,7 +2,7 @@
 
 用「每 36 分鐘淨得分貢獻」(NP36)評估 TPBL 洋將,協助判斷是否續約。
 
-> **GitHub 版本不含逐人數據。** 受官網服務條款限制,`data/`、`web/data.js`、球員排行、七隊整合表與逐人 CSV 沒有上傳,相關連結在 GitHub 上會打不開。在本機依「重跑」的順序執行即可產生;重跑前請先讀 [合規檢核](docs/合規檢核.md)。
+> **GitHub 版本不含逐人數據。** 受官網服務條款限制,`data/`、`web/data.js`、球員排行、七隊整合表與逐人 CSV 沒有上傳。在本機依「重跑」的順序執行即可產生;重跑前請先讀 [合規檢核](docs/合規檢核.md)。
 
 ## 查詢網站
 - **線上公開版**:[https://wengchenching-hue.github.io/import-cp-np36/](https://wengchenching-hue.github.io/import-cp-np36/)(只含 NP36 評分、區間、續約建議與上場分鐘)
@@ -15,9 +15,9 @@
 | 想看什麼 | 檔案 |
 |---|---|
 | 給總管的一頁續約建議 | [reports/續約建議_一頁.md](reports/續約建議_一頁.md) |
-| **七隊洋將續約建議(整合版)** | [reports/續約建議_各隊整合.md](reports/續約建議_各隊整合.md) |
+| **七隊洋將續約建議(整合版)** | [線上網站「續約建議」](https://wengchenching-hue.github.io/import-cp-np36/),本機檔 `reports/續約建議_各隊整合.md` |
 | 指標設計、效度、預測力、限制 | [docs/指標設計文件.md](docs/指標設計文件.md) |
-| 球員排行與信賴區間 | [reports/球員排行.md](reports/球員排行.md) |
+| 球員排行與信賴區間 | [線上網站「球員查詢」](https://wengchenching-hue.github.io/import-cp-np36/),本機檔 `reports/球員排行.md` |
 | 專案規劃書 | [docs/PRD.md](docs/PRD.md) |
 | 合規檢核 | [docs/合規檢核.md](docs/合規檢核.md) |
 

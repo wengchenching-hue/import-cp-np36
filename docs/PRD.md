@@ -68,8 +68,8 @@
 
 ## 7. 產出物
 - [指標設計文件](指標設計文件.md):公式、手算、效度、預測力、限制
-- [球員排行](../reports/球員排行.md):含信賴區間
-- [一頁續約建議](../reports/續約建議_一頁.md)、[七隊整合版](../reports/續約建議_各隊整合.md)
+- 球員排行(含信賴區間):[線上網站](https://wengchenching-hue.github.io/import-cp-np36/),本機檔 `reports/球員排行.md`
+- [一頁續約建議](../reports/續約建議_一頁.md)、七隊整合版([線上網站](https://wengchenching-hue.github.io/import-cp-np36/),本機檔 `reports/續約建議_各隊整合.md`)
 - `web/index.html`:本機查詢網站
 - `src/`:可重跑的程式
 
