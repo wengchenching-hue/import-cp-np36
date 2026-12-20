@@ -14,6 +14,8 @@
 ## 文件
 | 想看什麼 | 檔案 |
 |---|---|
+| 簡報(11 頁 PDF) | [docs/簡報.pdf](docs/簡報.pdf) |
+| 講稿與問答準備 | [docs/簡報講稿.md](docs/簡報講稿.md) |
 | 給總管的一頁續約建議 | [reports/續約建議_一頁.md](reports/續約建議_一頁.md) |
 | **七隊洋將續約建議(整合版)** | [線上網站「續約建議」](https://wengchenching-hue.github.io/import-cp-np36/),本機檔 `reports/續約建議_各隊整合.md` |
 | 指標設計、效度、預測力、限制 | [docs/指標設計文件.md](docs/指標設計文件.md) |
