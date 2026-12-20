@@ -1,0 +1,12 @@
+# TPBL / P. LEAGUE+ 服務條款限制:逐人數據不上傳(見 docs/合規檢核.md)
+/data/
+/web/data.js
+/reports/player_seasons.csv
+/reports/renewal.csv
+/reports/yoy_pairs.csv
+/reports/verify_10players.csv
+/reports/球員排行.md
+/reports/續約建議_各隊整合.md
+
+__pycache__/
+.claude/settings.local.json
