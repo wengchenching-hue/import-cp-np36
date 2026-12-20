@@ -1,5 +1,6 @@
-"""把分析結果匯出成 web/data.js,給 web/index.html 查詢用(雙擊即可開,不需伺服器)。"""
+"""把分析結果匯出成 web/data.js(本機完整版)與 site/(公開版,只含自行計算的評分)。雙擊 index.html 即可開。"""
 import json
+import shutil
 import pandas as pd
 from build import ROOT
 from metric import add_np
@@ -23,5 +24,20 @@ players = rows(pd.read_csv(REP / "player_seasons.csv"))
 assert len(players) == g.groupby(["player_id", "season"]).ngroups, "player_seasons.csv 與 games.csv 不一致,請先跑 analyze.py"
 data = {"asof": res["資料"]["最後比賽日"], "newAvg": res["續約基準"]["新洋將平均 np36"], "players": players,
         "renewal": rows(pd.read_csv(REP / "renewal.csv")), "logs": logs}
-(ROOT / "web" / "data.js").write_text("const DATA = " + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ";", "utf-8")
+
+
+def save(d, folder):
+    (ROOT / folder).mkdir(exist_ok=True)
+    (ROOT / folder / "data.js").write_text("const DATA = " + json.dumps(d, ensure_ascii=False, separators=(",", ":")) + ";", "utf-8")
+
+
+save(data, "web")
+# 公開版用白名單:新增欄位時預設不會外流(TPBL 條款第 9 條)
+who = ["player_id", "name", "name_en", "team"]
+pick = lambda rs, keys: [{k: r[k] for k in keys} for r in rs]
+save({"asof": data["asof"], "newAvg": data["newAvg"],
+      "players": pick(players, who + ["season", "identity", "min", "np36", "np36_shrunk", "sd", "lo", "hi"]),
+      "renewal": pick(data["renewal"], who + ["registered", "tier", "sensitive", "p_beat_new", "est", "lo", "hi",
+                                             "np36", "prev_np36", "min"])}, "site")
+shutil.copy(ROOT / "web" / "index.html", ROOT / "site" / "index.html")
 print(f"web/data.js:{len(players)} 筆球員季,截至 {data['asof']}")

@@ -87,14 +87,15 @@ svg{display:block}svg text{fill:var(--ink2);font-size:12px}
     <p>防守能力、薪資、傷勢、陣容搭配、對手強弱都不在數據裡。只有抄截、阻攻和籃板能反映一部分防守。</p>
     <p>洋將的跨季表現目前無法證明可以預測。「不優先」不等於「不好」，只代表數據看不出他比換人強。</p>
     <h2>資料來源</h2>
-    <p>TPBL 官網例行賽逐場數據。依其服務條款只供個人、非商業使用，請勿把本網站公開上傳。</p>
+    <p id="src">TPBL 官網例行賽逐場數據。依其服務條款只供個人、非商業使用，請勿把這個版本公開上傳。</p>
   </section>
 </main>
-<footer><p>點球員姓名可看各季成績與逐場紀錄。</p></footer>
+<footer><p id="foot">點球員姓名可看各季成績與逐場紀錄。</p></footer>
 <dialog id="dlg" aria-labelledby="d-title"></dialog>
 
 <script src="data.js"></script>
 <script>
+const PUB = typeof DATA !== "undefined" && !DATA.logs;  // 公開版:沒有官網逐場與命中率等數據
 const $ = id => document.getElementById(id);
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const f1 = v => v == null ? "—" : (v > 0 ? "+" : "") + v.toFixed(1);
@@ -127,7 +128,8 @@ function renew() {
 }
 
 const COLS = [["name", "球員", 1], ["team", "球隊", 1], ["identity", "身份", 1], ["season", "球季", 1], ["gp", "場次"], ["min", "分鐘"],
-  ["np36_shrunk", "估計值"], ["lo", "95% 區間", 1], ["np36", "原始值"], ["ts", "TS%"], ["tov_pct", "失誤率"], ["pts36", "得分/36"], ["pm36", "正負值/36"]];
+  ["np36_shrunk", "估計值"], ["lo", "95% 區間", 1], ["np36", "原始值"], ["ts", "TS%"], ["tov_pct", "失誤率"], ["pts36", "得分/36"], ["pm36", "正負值/36"]]
+  .filter(([c]) => !PUB || !["gp", "ts", "tov_pct", "pts36", "pm36"].includes(c));
 let sort = ["np36_shrunk", -1];
 function search() {
   const q = $("q").value.trim().toLowerCase(), [k, dir] = sort;
@@ -137,7 +139,7 @@ function search() {
   $("s-count").textContent = rows.length ? `找到 ${rows.length} 筆。點欄名可排序；直線是聯盟平均。` :
     $("s-min").checked ? "沒有符合的球員。可以取消「只看 200 分鐘以上」再試。" : "沒有符合的球員。";
   $("s-table").innerHTML = "<thead><tr>" + COLS.map(([c, t, l]) => `<th class="${l ? "l" : ""}" aria-sort="${c !== k ? "none" : dir > 0 ? "ascending" : "descending"}"><button data-sort="${c}">${t}${c === k ? (dir > 0 ? " ▲" : " ▼") : ""}</button></th>`).join("") + "</tr></thead><tbody>" +
-    rows.map(p => `<tr class="${p.min < 200 ? "few" : ""}"><td class="l">${name(p)}</td><td class="l">${esc(p.team)}</td><td class="l">${ID[p.identity]}</td><td class="l">${p.season}</td><td>${p.gp}</td><td>${Math.round(p.min)}</td><td><b>${f1(p.np36_shrunk)}</b></td><td class="l">${bar(p.np36_shrunk, p.lo, p.hi, 0)}</td><td>${f1(p.np36)}</td><td>${pct(p.ts)}</td><td>${pct(p.tov_pct)}</td><td>${p.pts36.toFixed(1)}</td><td>${f1(p.pm36)}</td></tr>`).join("") + "</tbody>";
+    rows.map(p => `<tr class="${p.min < 200 ? "few" : ""}"><td class="l">${name(p)}</td><td class="l">${esc(p.team)}</td><td class="l">${ID[p.identity]}</td><td class="l">${p.season}</td>${PUB ? "" : `<td>${p.gp}</td>`}<td>${Math.round(p.min)}</td><td><b>${f1(p.np36_shrunk)}</b></td><td class="l">${bar(p.np36_shrunk, p.lo, p.hi, 0)}</td><td>${f1(p.np36)}</td>${PUB ? "" : `<td>${pct(p.ts)}</td><td>${pct(p.tov_pct)}</td><td>${p.pts36.toFixed(1)}</td><td>${f1(p.pm36)}</td>`}</tr>`).join("") + "</tbody>";
 }
 
 function fillCompare() {
@@ -156,7 +158,7 @@ function compare() {
   const row = (t, f) => `<tr><td class="l">${t}</td><td>${f(a)}</td><td>${f(b)}</td></tr>`;
   $("c-out").innerHTML = `<p class="verdict" role="status">${msg}</p><div class="scroll"><table><thead><tr><th class="l">項目</th><th>${name(a)}</th><th>${name(b)}</th></tr></thead><tbody>` +
     row("身份", p => ID[p.identity]) + row("上場分鐘", p => Math.round(p.min)) + row("NP36 估計值", p => f1(p.np36_shrunk)) + row("95% 區間", p => `${f1(p.lo)} ~ ${f1(p.hi)}`) +
-    row("NP36 原始值", p => f1(p.np36)) + row("真實投籃命中率 TS%", p => pct(p.ts)) + row("失誤率", p => pct(p.tov_pct)) + row("得分/36", p => p.pts36.toFixed(1)) + row("正負值/36", p => f1(p.pm36)) + "</tbody></table></div>";
+    row("NP36 原始值", p => f1(p.np36)) + (PUB ? "" : row("真實投籃命中率 TS%", p => pct(p.ts)) + row("失誤率", p => pct(p.tov_pct)) + row("得分/36", p => p.pts36.toFixed(1)) + row("正負值/36", p => f1(p.pm36))) + "</tbody></table></div>";
 }
 
 function detail(pid) {
@@ -169,16 +171,20 @@ function detail(pid) {
       L.slice().reverse().map(g => `<tr><td class="l">${g.date}</td><td class="l">${esc(g.team_opp)}</td><td class="l">${g.margin > 0 ? "勝" : "敗"} ${Math.abs(g.margin)}</td><td>${Math.round(g.min)}</td><td>${g.pts}</td><td>${g.reb}</td><td>${g.ast}</td><td>${g.tov}</td><td>${f1(g.np)}</td><td>${f1(g.pm).replace(".0", "")}</td></tr>`).join("") + "</tbody></table></div>";
   };
   $("dlg").innerHTML = `<button class="close" autofocus>關閉</button><h2 id="d-title" style="margin-top:0">${esc(p.name)} <span class="sub">${esc(p.name_en)}・${ID[p.identity]}・${esc(p.team)}</span></h2>
-    <div class="scroll"><table><thead><tr><th class="l">球季</th><th class="l">球隊</th><th>場次</th><th>分鐘</th><th>估計值</th><th class="l">95% 區間</th><th>原始值</th><th>TS%</th></tr></thead><tbody>` +
-    ss.map(s => `<tr><td class="l">${s.season}</td><td class="l">${esc(s.team)}</td><td>${s.gp}</td><td>${Math.round(s.min)}${s.min < 200 ? "（樣本不足）" : ""}</td><td>${f1(s.np36_shrunk)}</td><td class="l">${bar(s.np36_shrunk, s.lo, s.hi, 0)}</td><td>${f1(s.np36)}</td><td>${pct(s.ts)}</td></tr>`).join("") +
-    `</tbody></table></div><h2>逐場淨得分貢獻</h2><div class="filters"><label>球季<select id="d-season">${ss.map(s => `<option>${s.season}</option>`).join("")}</select></label></div><p class="sub">單場起伏很大，單看一場沒有意義。0 是聯盟平均。</p><div id="d-log">${log(p.season)}</div>`;
-  $("d-season").onchange = e => $("d-log").innerHTML = log(e.target.value);
+    <div class="scroll"><table><thead><tr><th class="l">球季</th><th class="l">球隊</th>${PUB ? "" : "<th>場次</th>"}<th>分鐘</th><th>估計值</th><th class="l">95% 區間</th><th>原始值</th>${PUB ? "" : "<th>TS%</th>"}</tr></thead><tbody>` +
+    ss.map(s => `<tr><td class="l">${s.season}</td><td class="l">${esc(s.team)}</td>${PUB ? "" : `<td>${s.gp}</td>`}<td>${Math.round(s.min)}${s.min < 200 ? "（樣本不足）" : ""}</td><td>${f1(s.np36_shrunk)}</td><td class="l">${bar(s.np36_shrunk, s.lo, s.hi, 0)}</td><td>${f1(s.np36)}</td>${PUB ? "" : `<td>${pct(s.ts)}</td>`}</tr>`).join("") +
+    `</tbody></table></div>` + (PUB ? "" : `<h2>逐場淨得分貢獻</h2><div class="filters"><label>球季<select id="d-season">${ss.map(s => `<option>${s.season}</option>`).join("")}</select></label></div><p class="sub">單場起伏很大，單看一場沒有意義。0 是聯盟平均。</p><div id="d-log">${log(p.season)}</div>`);
+  if (!PUB) $("d-season").onchange = e => $("d-log").innerHTML = log(e.target.value);
   $("dlg").showModal();
 }
 
 if (typeof DATA === "undefined") document.querySelector("main").innerHTML = "<p>找不到 data.js。請先執行 <code>python src/web.py</code>，或雙擊「更新並開啟網站.bat」。</p>";
 else {
   $("asof").textContent = `TPBL 例行賽，資料截至 ${DATA.asof}`;
+  if (PUB) {
+    $("src").innerHTML = '依 <a href="https://tpbl.basketball/">TPBL 官網</a>例行賽數據自行計算，非聯盟官方評分。受官網服務條款限制，公開版不提供命中率、得分、正負值與逐場紀錄，請到官網查詢。本站為課堂作業，不作商業用途。';
+    $("foot").textContent = "點球員姓名可看各季評分。課堂作業，非 TPBL 官方網站。";
+  }
   const seasons = uniq(DATA.players.map(p => p.season)).sort().reverse(), teams = uniq(DATA.players.map(p => p.team)).sort();
   options("r-team", uniq(DATA.renewal.map(r => r.team)).sort(), "全部球隊"); options("s-team", teams, "全部"); options("s-season", seasons, "全部"); options("c-season", seasons);
   $("s-season").value = seasons[0];
