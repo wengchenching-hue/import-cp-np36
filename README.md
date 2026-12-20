@@ -5,7 +5,7 @@
 > **GitHub 版本不含逐人數據。** 受官網服務條款限制,`data/`、`web/data.js`、球員排行、七隊整合表與逐人 CSV 沒有上傳,相關連結在 GitHub 上會打不開。在本機依「重跑」的順序執行即可產生;重跑前請先讀 [合規檢核](docs/合規檢核.md)。
 
 ## 查詢網站
-- **線上公開版**:https://wengchenching-hue.github.io/import-cp-np36/(只含 NP36 評分、區間、續約建議與上場分鐘)
+- **線上公開版**:[https://wengchenching-hue.github.io/import-cp-np36/](https://wengchenching-hue.github.io/import-cp-np36/)(只含 NP36 評分、區間、續約建議與上場分鐘)
 - **直接查詢**:雙擊 `web/index.html`,不需安裝或連網。
 - **更新數據後再開**:雙擊 `更新並開啟網站.bat`(需要 Python 與網路)。
 
