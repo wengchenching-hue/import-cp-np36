@@ -225,8 +225,8 @@ if (typeof DATA === "undefined") document.querySelector("main").innerHTML = "<p>
 else {
   $("asof").textContent = `TPBL 例行賽，資料截至 ${DATA.asof}`;
   if (PUB) {
-    $("src").innerHTML = '依 <a href="https://tpbl.basketball/">TPBL 官網</a>例行賽數據自行計算，非聯盟官方評分。受官網服務條款限制，公開版不提供命中率、得分、正負值與逐場紀錄，請到官網查詢。本站為課堂作業，不作商業用途。';
-    $("foot").textContent = "點球員姓名可看各季評分。課堂作業，非 TPBL 官方網站。";
+    $("src").innerHTML = '依 <a href="https://tpbl.basketball/">TPBL 官網</a>例行賽數據自行計算，非聯盟官方評分。受官網服務條款限制，公開版不提供命中率、得分、正負值與逐場紀錄，請到官網查詢。本站為課堂 AI 作業，僅供教育用途，不得下載、散布或作商業使用。';
+    $("foot").textContent = "點球員姓名可看各季評分。教育使用聲明：本站為課堂 AI 作業，僅供教育用途，不得下載、散布或作商業使用。非 TPBL 官方網站。";
   }
   const seasons = uniq(DATA.players.map(p => p.season)).sort().reverse(), teams = uniq(DATA.players.map(p => p.team)).sort();
   options("r-team", uniq(DATA.renewal.map(r => r.team)).sort(), "全部球隊"); options("s-team", teams, "全部"); options("s-season", seasons, "全部"); options("c-season", seasons);
