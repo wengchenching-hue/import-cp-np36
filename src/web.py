@@ -31,11 +31,23 @@ def save(d, folder):
     (ROOT / folder / "data.js").write_text("const DATA = " + json.dumps(d, ensure_ascii=False, separators=(",", ":")) + ";", "utf-8")
 
 
+# 「研究問題」分頁:只有球隊與群體層級的彙總,沒有逐人數據
+full = [r for r in players if r["season"] != max(p["season"] for p in players)]
+mean = lambda k: 36 * sum(r["np_total"] for r in full if r["identity"] == k) / sum(r["min"] for r in full if r["identity"] == k)
+v, y = pd.read_csv(REP / "validity_players.csv"), pd.read_csv(REP / "yoy.csv")
+teams = pd.read_csv(REP / "teams.csv")
+study = {"meanImported": mean("Imported"), "meanLocal": mean("Local"), "win": res["球隊季:NP vs 勝率(兩完整季)"],
+         "teams": rows(teams[teams.season.isin({r["season"] for r in full})][["season", "np48", "win"]]),
+         "pm": rows(v[(v["對象"] == "pm36") & v["群體"].isin(["洋將", "本土"])].rename(columns={"群體": "g", "指標": "m"})[["g", "m", "r", "lo", "hi", "n"]]),
+         "yoy": rows(y[(y["指標"] == "np36") & y["群體"].isin(["全部", "本土", "洋將"])].rename(columns={"群體": "g"})[["g", "r", "lo", "hi", "n"]]),
+         "mae": {k: [res[f"下季 np36 預測誤差 MAE:{k}"][c] for c in ("用前季收縮值", "只猜同身份平均")] for k in ("洋將", "本土")}}
+data["study"] = study
 save(data, "web")
+
 # 公開版用白名單:新增欄位時預設不會外流(TPBL 條款第 9 條)
 who = ["player_id", "name", "name_en", "team"]
 pick = lambda rs, keys: [{k: r[k] for k in keys} for r in rs]
-save({"asof": data["asof"], "newAvg": data["newAvg"],
+save({"asof": data["asof"], "newAvg": data["newAvg"], "study": study,
       "players": pick(players, who + ["season", "identity", "min", "np36", "np36_shrunk", "sd", "lo", "hi"]),
       "renewal": pick(data["renewal"], who + ["registered", "tier", "sensitive", "p_beat_new", "est", "lo", "hi",
                                              "np36", "prev_np36", "min"])}, "site")
