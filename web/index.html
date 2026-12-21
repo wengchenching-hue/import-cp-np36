@@ -83,6 +83,7 @@ details{margin:16px 0}summary{cursor:pointer;padding:8px 0;font-weight:700}
   <section id="compare" role="tabpanel" aria-labelledby="t-compare" hidden>
     <div class="filters">
       <label>球季<select id="c-season"></select></label>
+      <label>位置<select id="c-pos"></select></label>
       <label>球員 A<select id="c-a"></select></label>
       <label>球員 B<select id="c-b"></select></label>
     </div>
@@ -122,6 +123,7 @@ const badge = ([icon, c], text) => `<span class="badge" style="--c:var(${c})"><i
 const level = p => p.lv == null ? "樣本不足" : badge(LEVEL[p.lv], LEVEL[p.lv][2]);
 const meter = (v, text, c) => `<div class="meter" style="--c:var(${c})"><b>${text}</b><span><i style="width:${Math.max(0, v) * 100}%"></i></span></div>`;
 const posText = p => p.position.split("/").map(x => POS[x]).join("／");
+const atPos = (p, id) => !$(id).value || p.position.split("/").includes($(id).value);
 const uniq = a => [...new Set(a)];
 const name = p => `<button class="name" data-pid="${p.player_id}">${esc(p.name)}</button>`;
 const options = (id, list, all) => $(id).innerHTML = (all ? `<option value="">${all}</option>` : "") + list.map(v => `<option>${esc(v)}</option>`).join("");
@@ -203,7 +205,7 @@ let sort = ["np36_shrunk", -1];
 function search() {
   const q = $("q").value.trim().toLowerCase(), [k, dir] = sort;
   const rows = DATA.players.filter(p => (!q || `${p.name} ${p.name_en}`.toLowerCase().includes(q)) && (!$("s-season").value || p.season === $("s-season").value)
-    && (!$("s-team").value || p.team === $("s-team").value) && (!$("s-id").value || p.identity === $("s-id").value) && (!$("s-pos").value || p.position.split("/").includes($("s-pos").value)) && (!$("s-min").checked || p.min >= 200));
+    && (!$("s-team").value || p.team === $("s-team").value) && (!$("s-id").value || p.identity === $("s-id").value) && atPos(p, "s-pos") && (!$("s-min").checked || p.min >= 200));
   rows.sort((a, b) => a[k] == null ? 1 : b[k] == null ? -1 : dir * (typeof a[k] === "string" ? a[k].localeCompare(b[k], "zh-Hant") : a[k] - b[k]));
   $("s-count").textContent = rows.length ? `找到 ${rows.length} 筆。點欄名可排序。圓點是估計值，粗線是 95% 誤差範圍，虛線是聯盟平均；粗線碰到虛線就是「分不出來」。` :
     $("s-min").checked ? "沒有符合的球員。可以取消「只看 200 分鐘以上」再試。" : "沒有符合的球員。";
@@ -212,9 +214,9 @@ function search() {
 }
 
 function fillCompare() {
-  const list = DATA.players.filter(p => p.season === $("c-season").value).sort((a, b) => a.identity.localeCompare(b.identity) || b.np36_shrunk - a.np36_shrunk);
+  const list = DATA.players.filter(p => p.season === $("c-season").value && atPos(p, "c-pos")).sort((a, b) => a.identity.localeCompare(b.identity) || b.np36_shrunk - a.np36_shrunk);
   for (const id of ["c-a", "c-b"]) $(id).innerHTML = ["Imported", "Local"].map(k => `<optgroup label="${ID[k]}">` + list.filter(p => p.identity === k)
-    .map(p => `<option value="${p.player_id}">${esc(p.name)}（${esc(p.team)}）</option>`).join("") + "</optgroup>").join("");
+    .map(p => `<option value="${p.player_id}">${esc(p.name)}（${posText(p)}，${esc(p.team)}）</option>`).join("") + "</optgroup>").join("");
   $("c-b").selectedIndex = 1;
   compare();
 }
@@ -256,7 +258,7 @@ else {
   }
   const seasons = uniq(DATA.players.map(p => p.season)).sort().reverse(), teams = uniq(DATA.players.map(p => p.team)).sort();
   options("r-team", uniq(DATA.renewal.map(r => r.team)).sort(), "全部球隊"); options("s-team", teams, "全部"); options("s-season", seasons, "全部"); options("c-season", seasons);
-  $("s-pos").innerHTML = `<option value="">全部</option>` + Object.keys(POS).map(k => `<option value="${k}">${POS[k]}</option>`).join("");
+  $("s-pos").innerHTML = $("c-pos").innerHTML = `<option value="">全部</option>` + Object.keys(POS).map(k => `<option value="${k}">${POS[k]}</option>`).join("");
   $("s-season").value = seasons[0];
   const tabs = [...document.querySelectorAll("[role=tab]")];
   const show = t => tabs.forEach(x => { const on = x === t; x.setAttribute("aria-selected", on); x.tabIndex = on ? 0 : -1; $(x.getAttribute("aria-controls")).hidden = !on; });
@@ -264,7 +266,7 @@ else {
   show(tabs[0]);
   $("r-team").onchange = renew;
   ["s-season", "s-team", "s-id", "s-pos", "s-min"].forEach(i => $(i).onchange = search); $("q").oninput = search;
-  $("c-season").onchange = fillCompare; $("c-a").onchange = $("c-b").onchange = compare;
+  $("c-season").onchange = $("c-pos").onchange = fillCompare; $("c-a").onchange = $("c-b").onchange = compare;
   document.onclick = e => {
     const b = e.target.closest("button"); if (!b) return;
     if (b.dataset.pid) detail(+b.dataset.pid);
