@@ -14,6 +14,9 @@ COLS = {"score": "pts", "field_goals_made": "fgm", "field_goals_attempted": "fga
 # 官網給同一人兩個 ID(姓名、生日、英文名都相同),人工確認後合併;其餘同生日者姓名身高皆不同,不合併
 ALIAS = {17244: 8}  # 王律翔
 
+# 官網登錄位置;跨兩個位置的寫成 "PG/SG"
+POS = {"PointGuard": "PG", "ShootingGuard": "SG", "SmallForward": "SF", "PowerForward": "PF", "Center": "C"}
+
 
 def load(name):
     return json.loads((RAW / name).read_text("utf-8"))
@@ -43,6 +46,7 @@ def build():
         m = load(f"player_{pid}.json")
         ids.append({"player_id": pid, "name": m["name"], "name_en": m["meta"]["alt_name"],
                     "birthday": m["meta"]["birthday"], "height": m["meta"]["height"],
+                    "position": "/".join(POS[x] for x in m["meta"]["position"].split("And")),
                     "identity": m["meta"]["national_identity"], "names_seen": "|".join(sorted(d.name_box.unique())),
                     "teams_seen": "|".join(f"{s}:{t}" for s, t in d[["season", "team"]].drop_duplicates().values)})
     players = pd.DataFrame(ids)
