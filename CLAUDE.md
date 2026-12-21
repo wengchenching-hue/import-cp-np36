@@ -27,7 +27,8 @@ src/web.py           # 匯出 web/data.js(產生檔,勿手改)
 site/                # 公開版網站,由 web.py 產生(勿手改);只放白名單欄位,發佈在 gh-pages 分支
 web/index.html       # 查詢網站;雙擊即可開,不可改成需要伺服器或連網
 更新並開啟網站.bat    # 擷取 → 分析 → 匯出 → 開網站;內容只能用 ASCII
-docs/                # PRD、指標設計文件、合規檢核
+docs/                # PRD、指標設計文件、合規檢核、簡報 PDF、講稿
+LICENSE              # 教育使用聲明;README 與網站頁尾有同樣文字,要改就一起改
 reports/             # 產出;續約建議_一頁.md 是給總管看的
 .claude/skills/import-cp/  # 更新數據、產出單隊續約建議的流程
 ```
